@@ -38,8 +38,13 @@ if (-not (Test-Path (Join-Path $SteamCmdDir "steamcmd.exe"))) {
 # 2. SCP:SL Dedicated Server
 Write-Host "Installing / updating SCP:SL Dedicated Server into $ServerDir ..."
 $steamcmd = Join-Path $SteamCmdDir "steamcmd.exe"
+$stray = Join-Path $SteamCmdDir "steamapps\common\SCP Secret Laboratory Dedicated Server"
 for ($i = 0; $i -lt 3; $i++) {
     & $steamcmd +force_install_dir "$ServerDir" +login anonymous +app_update 996560 validate +quit
+    # Some SteamCMD versions ignore force_install_dir here and install into steamcmd\steamapps; move it into place.
+    if (-not (Test-Path (Join-Path $ServerDir "SCPSL_Data\Managed\Assembly-CSharp.dll")) -and (Test-Path (Join-Path $stray "SCPSL_Data\Managed\Assembly-CSharp.dll"))) {
+        Get-ChildItem $stray -Force | Move-Item -Destination $ServerDir -Force
+    }
     if (Test-Path (Join-Path $ServerDir "SCPSL_Data\Managed\Assembly-CSharp.dll")) { break }
     Write-Host "SteamCMD hiccup, retrying..."
 }
